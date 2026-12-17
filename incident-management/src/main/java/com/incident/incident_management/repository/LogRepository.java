@@ -10,9 +10,9 @@ import java.util.List;
 @Repository
 public interface LogRepository extends JpaRepository<LogEntry, Long> {
 
-    // Fetch all logs belonging to a specific incident ID
+    List<LogEntry> findTop100ByOrderByTimestampDesc();
+
     List<LogEntry> findByIncidentIdOrderByTimestampDesc(Long incidentId);
 
-    // Fetch logs by incident ID and specific LogLevel (e.g., fetch only ERROR logs for an incident)
     List<LogEntry> findByIncidentIdAndLogLevel(Long incidentId, LogLevel logLevel);
 }

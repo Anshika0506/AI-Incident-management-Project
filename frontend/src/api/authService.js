@@ -1,35 +1,47 @@
 import apiClient from './client';
 
+const saveSession = (data) => {
+  if (data && data.token) {
+    localStorage.setItem('auth_token', data.token);
+    localStorage.setItem(
+      'auth_user',
+      JSON.stringify({
+        username: data.username,
+        email: data.email,
+        role: data.role,
+      })
+    );
+  }
+};
+
 export const authService = {
-  // 1. User Login
   login: async (credentials) => {
-    // credentials: { username, password }
     const response = await apiClient.post('/auth/login', credentials);
-    if (response.data && response.data.token) {
-      localStorage.setItem('auth_token', response.data.token);
-      localStorage.setItem('auth_user', JSON.stringify({
-        username: response.data.username,
-        email: response.data.email,
-        role: response.data.role
-      }));
-    }
+    saveSession(response.data);
     return response.data;
   },
 
-  // 2. User Registration
   register: async (userData) => {
-    // userData: { username, email, password }
     const response = await apiClient.post('/auth/register', userData);
     return response.data;
   },
 
-  // 3. Logout
+  verifyEmail: async ({ email, code }) => {
+    const response = await apiClient.post('/auth/verify-email', { email, code });
+    saveSession(response.data);
+    return response.data;
+  },
+
+  resendVerification: async ({ email }) => {
+    const response = await apiClient.post('/auth/resend-verification', { email });
+    return response.data;
+  },
+
   logout: () => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_user');
   },
 
-  // 4. Get Current User from localStorage
   getCurrentUser: () => {
     try {
       const userStr = localStorage.getItem('auth_user');
@@ -39,8 +51,7 @@ export const authService = {
     }
   },
 
-  // 5. Check if user is authenticated
   isAuthenticated: () => {
     return Boolean(localStorage.getItem('auth_token'));
-  }
+  },
 };

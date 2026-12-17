@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { 
-  Search, 
-  Sparkles, 
-  Clock, 
+import {
+  Search,
+  Sparkles,
+  Clock,
   ChevronRight,
   Flame,
   CheckCircle2,
@@ -11,17 +11,17 @@ import {
   AlertCircle
 } from 'lucide-react';
 
-export default function IncidentList({ 
-  incidents = [], 
-  selectedId, 
-  onSelectIncident 
+export default function IncidentList({
+  incidents = [],
+  selectedId,
+  onSelectIncident
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterTab, setFilterTab] = useState('ALL'); // 'ALL' | 'CRITICAL' | 'ACTIVE' | 'RESOLVED'
 
   // Filter logic
   const filteredIncidents = incidents.filter(incident => {
-    const matchesSearch = 
+    const matchesSearch =
       incident.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (incident.description && incident.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
       String(incident.id).includes(searchTerm);
@@ -118,16 +118,16 @@ export default function IncidentList({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 flex flex-col h-[760px] overflow-hidden shadow-sm">
-      
+    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col h-[760px] overflow-hidden shadow-sm">
+
       {/* Panel Header */}
-      <div className="p-4 border-b border-slate-200 bg-white space-y-3">
+      <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-slate-600" />
-            <h2 className="text-sm font-bold text-slate-900 tracking-tight">Incident Queue</h2>
+            <Layers className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">Incident Queue</h2>
           </div>
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
             {filteredIncidents.length} of {incidents.length}
           </span>
         </div>
@@ -140,10 +140,10 @@ export default function IncidentList({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search ID, title, or service..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-8 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 transition"
+            className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-8 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-indigo-500 transition"
           />
           {searchTerm && (
-            <button 
+            <button
               onClick={() => setSearchTerm('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
             >
@@ -153,7 +153,7 @@ export default function IncidentList({
         </div>
 
         {/* Segmented Filter Control */}
-        <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-lg text-[11px]">
+        <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px]">
           {[
             { id: 'ALL', label: 'All' },
             { id: 'CRITICAL', label: 'P1/P2' },
@@ -163,11 +163,10 @@ export default function IncidentList({
             <button
               key={tab.id}
               onClick={() => setFilterTab(tab.id)}
-              className={`py-1 rounded text-center font-medium transition ${
-                filterTab === tab.id
-                  ? 'bg-white text-indigo-700 shadow-sm font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`py-1 rounded text-center font-medium transition ${filterTab === tab.id
+                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-sm font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
             >
               {tab.label}
             </button>
@@ -176,10 +175,10 @@ export default function IncidentList({
       </div>
 
       {/* Incidents List Scroll Area */}
-      <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2 space-y-1">
+      <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 p-2 space-y-1">
         {filteredIncidents.length === 0 ? (
           <div className="py-16 text-center text-slate-400 text-xs">
-            <AlertCircle className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+            <AlertCircle className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
             <p>No incidents match your filter.</p>
           </div>
         ) : (
@@ -190,19 +189,18 @@ export default function IncidentList({
               <div
                 key={inc.id}
                 onClick={() => onSelectIncident(inc)}
-                className={`p-3 rounded-lg cursor-pointer transition border ${
-                  isSelected
-                    ? 'bg-indigo-50/50 border-l-4 border-l-indigo-600 border-indigo-200 shadow-xs'
-                    : 'bg-white border-transparent hover:border-slate-200 hover:bg-slate-50'
-                }`}
+                className={`p-3 rounded-lg cursor-pointer transition border ${isSelected
+                  ? 'bg-indigo-50/50 dark:bg-indigo-950/30 border-l-4 border-l-indigo-600 border-indigo-200 dark:border-indigo-800 shadow-xs'
+                  : 'bg-white dark:bg-slate-900 border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="font-mono text-[11px] font-bold text-slate-600">
+                    <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-400">
                       #{inc.id}
                     </span>
-                    <span className="text-slate-300">•</span>
-                    <h3 className="text-xs font-semibold text-slate-900 truncate">
+                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                       {inc.title}
                     </h3>
                   </div>
@@ -212,7 +210,7 @@ export default function IncidentList({
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-500 line-clamp-2 mt-1">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
                   {inc.description || 'No description provided'}
                 </p>
 
@@ -222,10 +220,12 @@ export default function IncidentList({
                     {getStatusBadge(inc.status)}
                   </div>
 
-                  {inc.confidenceScore && (
+                  {inc.confidenceScore &&
+                    inc.confidenceScore !== 'N/A' &&
+                    !inc.rootCause?.includes('AI Analysis Service Temporary Issue') && (
                     <span className="flex items-center gap-1 text-[10px] font-mono text-indigo-600 font-medium bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
                       <Sparkles className="w-2.5 h-2.5 text-indigo-600" />
-                      {inc.confidenceScore} RAG
+                      {inc.confidenceScore}
                     </span>
                   )}
                 </div>

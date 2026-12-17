@@ -9,5 +9,7 @@ public interface LogService {
 
     LogResponse ingestLog(IngestLogRequest request);
 
+    List<LogResponse> getRecentLogs();
+
     List<LogResponse> getLogsByIncidentId(Long incidentId);
 }

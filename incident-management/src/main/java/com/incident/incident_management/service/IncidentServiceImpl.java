@@ -41,7 +41,7 @@ public class IncidentServiceImpl implements IncidentService {
 
     @Override
     public List<IncidentResponse> getAllIncidents() {
-        return incidentRepository.findAll()
+        return incidentRepository.findAllByOrderByCreatedAtDesc()
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -64,7 +64,7 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     // AI RAG Analysis with Cache-Aside Pattern & Historical Similarity Matching
-    @Cacheable(value = "incidentAnalysis", key = "#id")
+    @Cacheable(value = "incidentAnalysis", key = "#id", unless = "#result == null || #result.rootCause == null || #result.rootCause.contains('AI Analysis Service Temporary Issue')")
     @Override
     public AnalysisResponse analyzeIncident(Long id) {
         System.out.println(">>> [CACHE MISS] Fetching fresh Gemini AI RAG analysis for Incident ID: " + id);
@@ -74,11 +74,23 @@ public class IncidentServiceImpl implements IncidentService {
 
         List<LogEntry> logs = logRepository.findByIncidentIdOrderByTimestampDesc(id);
 
-        // 1. Check for historical incident similarity across resolved incidents
+        // 1. Check for historical incident similarity across valid resolved/analyzed incidents
         HistoricalMatch match = findBestHistoricalMatch(incident, logs);
 
-        // 2. Perform RAG Analysis via Google Gemini
-        AnalysisResponse analysisResponse = aiService.analyzeIncident(incident, logs);
+        // 2. Perform RAG Analysis via Google Gemini (fall back to valid historical match if available)
+        AnalysisResponse analysisResponse;
+        try {
+            analysisResponse = aiService.analyzeIncident(incident, logs);
+        } catch (RuntimeException ex) {
+            if (match != null && match.similarityPercentage >= 35 && isValidRootCause(match.pastIncident.getRootCause())) {
+                analysisResponse = new AnalysisResponse();
+                analysisResponse.setRootCause("[Historical Pattern Match] " + match.pastIncident.getRootCause());
+                analysisResponse.setConfidenceScore(match.similarityPercentage + "%");
+                analysisResponse.setSuggestedPlaybook(match.pastIncident.getSuggestedPlaybook());
+            } else {
+                throw ex;
+            }
+        }
 
         // 3. Attach Historical Similarity Score if a past match is found
         if (match != null && match.similarityPercentage >= 35) {
@@ -87,15 +99,6 @@ public class IncidentServiceImpl implements IncidentService {
             analysisResponse.setSimilarIncidentId(match.pastIncident.getId());
             analysisResponse.setSimilarIncidentTitle(match.pastIncident.getTitle());
             System.out.println(">>> [HISTORICAL MATCH] Found " + simScore + " with past Incident #" + match.pastIncident.getId());
-
-            // If AI fallback occurred, reuse proven historical root cause and playbook!
-            if (analysisResponse.getRootCause() != null && analysisResponse.getRootCause().startsWith("AI Analysis Service Temporary Issue")) {
-                if (match.pastIncident.getRootCause() != null) {
-                    analysisResponse.setRootCause("[Historical Pattern Match] " + match.pastIncident.getRootCause());
-                    analysisResponse.setConfidenceScore(match.similarityPercentage + "%");
-                    analysisResponse.setSuggestedPlaybook(match.pastIncident.getSuggestedPlaybook());
-                }
-            }
         }
 
         // 4. Save analysis results to MySQL database
@@ -126,8 +129,8 @@ public class IncidentServiceImpl implements IncidentService {
 
         for (Incident past : allIncidents) {
             if (past.getId().equals(current.getId())) continue;
-            // Prefer resolved or analyzed past incidents
-            if (past.getRootCause() == null && past.getStatus() != IncidentStatus.RESOLVED) continue;
+            // Ignore past incidents that only stored error messages instead of a valid diagnosis
+            if (!isValidRootCause(past.getRootCause())) continue;
 
             java.util.Set<String> pastTokens = tokenizeIncident(past, java.util.Collections.emptyList());
             if (pastTokens.isEmpty()) continue;
@@ -154,6 +157,12 @@ public class IncidentServiceImpl implements IncidentService {
             return new HistoricalMatch(bestMatch, percent);
         }
         return null;
+    }
+
+    private boolean isValidRootCause(String rootCause) {
+        return rootCause != null
+                && !rootCause.isBlank()
+                && !rootCause.contains("AI Analysis Service Temporary Issue");
     }
 
     private java.util.Set<String> tokenizeIncident(Incident inc, List<LogEntry> logs) {

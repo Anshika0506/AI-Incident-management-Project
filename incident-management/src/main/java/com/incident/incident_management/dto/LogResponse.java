@@ -18,4 +18,5 @@ public class LogResponse {
     private String message;
     private String stackTrace;
     private LocalDateTime timestamp;
+    private Boolean autoCreatedIncident;
 }

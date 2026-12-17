@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/incidents")
@@ -49,8 +50,16 @@ public class IncidentController {
         IncidentResponse updatedIncident = incidentService.updateIncidentStatus(id, status);
         return ResponseEntity.ok(updatedIncident);
     }
-@PostMapping("/{id}/analyze")
-public ResponseEntity<AnalysisResponse> analyzeIncident(@PathVariable Long id) {
-    AnalysisResponse response = incidentService.analyzeIncident(id);
-    return ResponseEntity.ok(response);
-}}
+
+    @PostMapping("/{id}/analyze")
+    public ResponseEntity<?> analyzeIncident(@PathVariable Long id) {
+        try {
+            AnalysisResponse response = incidentService.analyzeIncident(id);
+            return ResponseEntity.ok(response);
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", ex.getMessage()));
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("message", ex.getMessage()));
+        }
+    }
+}

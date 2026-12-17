@@ -11,7 +11,7 @@ import lombok.*;
 @Builder
 public class IngestLogRequest {
 
-    @NotNull(message = "Incident ID is required")
+    // Optional: when omitted on ERROR/FATAL logs, backend auto-links or creates an incident
     private Long incidentId;
 
     @NotNull(message = "Log Level is required")

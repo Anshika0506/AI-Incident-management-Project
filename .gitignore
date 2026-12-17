@@ -29,3 +29,6 @@ Thumbs.db
 *.swp
 *.bak
 *.tmp
+
+# Local Secrets
+application-local.properties
