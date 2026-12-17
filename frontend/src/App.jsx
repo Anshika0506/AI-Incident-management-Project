@@ -56,6 +56,7 @@ export default function App() {
   const [logs, setLogs] = useState([]);
   const [allLogs, setAllLogs] = useState([]);
   const [backendOnline, setBackendOnline] = useState(false);
+  const [backendError, setBackendError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -84,6 +85,7 @@ export default function App() {
 
       if (isValidResponse) {
         setBackendOnline(true);
+        setBackendError('');
         setIncidents(data);
         setLastUpdated(new Date());
         setSelectedIncident((prev) => {
@@ -93,12 +95,14 @@ export default function App() {
         });
       } else {
         setBackendOnline(false);
+        setBackendError('API returned HTML instead of JSON. Set VITE_API_URL in Vercel to your Render backend URL.');
         setIncidents([]);
         setSelectedIncident(null);
       }
     } catch (err) {
       console.warn('Backend unavailable:', err.message);
       setBackendOnline(false);
+      setBackendError(err.response?.status ? `HTTP ${err.response.status}: ${err.message}` : err.message);
       setIncidents([]);
       setSelectedIncident(null);
     } finally {
@@ -278,6 +282,7 @@ export default function App() {
             incidents={incidents}
             isLoading={isLoading}
             backendOnline={backendOnline}
+            backendError={backendError}
             autoRefresh={autoRefresh}
             onToggleAutoRefresh={() => setAutoRefresh((prev) => !prev)}
             lastUpdated={lastUpdated}

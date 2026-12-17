@@ -18,6 +18,7 @@ export default function DashboardPage({
   incidents = [],
   isLoading = false,
   backendOnline = false,
+  backendError = '',
   autoRefresh = true,
   onToggleAutoRefresh,
   lastUpdated,
@@ -244,7 +245,7 @@ export default function DashboardPage({
           <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
             <AlertCircle className="w-6 h-6 text-rose-400 mx-auto" />
             <p className="font-medium text-slate-700 dark:text-slate-200">Backend service is unreachable</p>
-            <p>Start the backend server and click retry to load incidents.</p>
+            <p>{backendError || 'Start the backend server and click retry to load incidents.'}</p>
             {onRetry && (
               <button
                 onClick={onRetry}

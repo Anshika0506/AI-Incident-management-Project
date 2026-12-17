@@ -1,18 +1,17 @@
 import axios from 'axios';
 
-// Vite proxies /api to http://localhost:8080/api
-// If running without proxy, fallback to direct backend URL
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const rawUrl = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+export const API_BASE_URL =
+  rawUrl.startsWith('http') && !rawUrl.endsWith('/api') ? `${rawUrl}/api` : rawUrl;
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 45000, // 45s timeout for Gemini LLM analysis calls
+  timeout: 65000, // Allow Render free-tier cold start + Gemini LLM latency
 });
 
-// Request interceptor: attach token if present
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('auth_token');
@@ -24,7 +23,6 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: handle errors gracefully
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
