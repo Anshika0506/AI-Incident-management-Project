@@ -1,5 +1,6 @@
 package com.incident.incident_management.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,7 +11,12 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -33,6 +39,11 @@ public class EmailService {
     private String brevoApiKey;
 
     private final RestClient restClient = RestClient.create();
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient redirectHttpClient = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
 
     public void sendVerificationOtp(String toEmail, String username, String otpCode) throws Exception {
         String subject = "AI Incident Platform - Email Verification Code";
@@ -43,16 +54,38 @@ public class EmailService {
 
         // 1. HTTPS Webhook transport (e.g., Google Apps Script Web App — works on Render Free Tier)
         if (mailWebhookUrl != null && !mailWebhookUrl.isBlank()) {
-            restClient.post()
-                    .uri(mailWebhookUrl.trim())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of(
-                            "to", toEmail,
-                            "subject", subject,
-                            "body", body
-                    ))
-                    .retrieve()
-                    .toBodilessEntity();
+            String url = mailWebhookUrl.trim();
+            if (!url.endsWith("/exec")) {
+                throw new IllegalStateException(
+                        "Invalid MAIL_WEBHOOK_URL: copy the Web App deployment URL ending in '/exec' (with Access set to 'Anyone')."
+                );
+            }
+
+            String jsonPayload = objectMapper.writeValueAsString(Map.of(
+                    "to", toEmail,
+                    "subject", subject,
+                    "body", body
+            ));
+
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
+                    .build();
+
+            HttpResponse<String> resp = redirectHttpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            String respBody = resp.body() != null ? resp.body() : "";
+
+            if (resp.statusCode() >= 400
+                    || respBody.contains("<html")
+                    || respBody.contains("<!DOCTYPE")
+                    || respBody.contains("accounts.google.com")) {
+                throw new IllegalStateException(
+                        "Google Apps Script returned a login/error page (HTTP " + resp.statusCode()
+                                + "). In script.google.com, deploy from a personal @gmail.com with 'Who has access' set to 'Anyone'."
+                );
+            }
             return;
         }
 

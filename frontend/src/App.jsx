@@ -305,6 +305,7 @@ export default function App() {
             isAnalyzing={isAnalyzing}
             onOpenIngestModal={() => setIsIngestModalOpen(true)}
             onOpenCreateModal={() => setIsCreateModalOpen(true)}
+            onOpenConnectModal={() => setIsConnectModalOpen(true)}
           />
         )}
 

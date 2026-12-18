@@ -1,7 +1,7 @@
 import React from 'react';
 import IncidentList from '../components/IncidentList';
 import IncidentDetail from '../components/IncidentDetail';
-import { Shield, Plus } from 'lucide-react';
+import { Shield, Plus, Plug } from 'lucide-react';
 
 export default function IncidentsPage({
   incidents = [],
@@ -13,6 +13,7 @@ export default function IncidentsPage({
   isAnalyzing,
   onOpenIngestModal,
   onOpenCreateModal,
+  onOpenConnectModal,
 }) {
   return (
     <div className="space-y-4">
@@ -35,13 +36,24 @@ export default function IncidentsPage({
           </div>
         </div>
 
-        <button
-          onClick={onOpenCreateModal}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>New Incident</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenConnectModal}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition"
+          >
+            <Plug className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span>Connect Project</span>
+          </button>
+
+          <button
+            onClick={onOpenCreateModal}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Incident</span>
+          </button>
+        </div>
       </div>
 
       {/* Two-Column Master-Detail Layout */}

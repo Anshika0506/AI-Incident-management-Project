@@ -94,8 +94,12 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", ex.getMessage()));
         } catch (Exception ex) {
             if (isNewUser) userRepository.delete(saved);
+            String msg = ex.getMessage() != null ? ex.getMessage() : "Email delivery error";
+            if (msg.contains("<html") || msg.contains("<!DOCTYPE") || msg.length() > 300) {
+                msg = "Email webhook returned an invalid/HTML response. Verify MAIL_WEBHOOK_URL ends with '/exec' and Apps Script access is set to 'Anyone'.";
+            }
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                    .body(Map.of("message", "Failed to send verification email: " + ex.getMessage()));
+                    .body(Map.of("message", "Failed to send verification email: " + msg));
         }
 
         return ResponseEntity.ok(Map.of(
@@ -173,8 +177,12 @@ public class AuthController {
         } catch (IllegalStateException ex) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", ex.getMessage()));
         } catch (Exception ex) {
+            String msg = ex.getMessage() != null ? ex.getMessage() : "Email delivery error";
+            if (msg.contains("<html") || msg.contains("<!DOCTYPE") || msg.length() > 300) {
+                msg = "Email webhook returned an invalid/HTML response. Verify MAIL_WEBHOOK_URL ends with '/exec' and Apps Script access is set to 'Anyone'.";
+            }
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                    .body(Map.of("message", "Failed to resend verification email: " + ex.getMessage()));
+                    .body(Map.of("message", "Failed to resend verification email: " + msg));
         }
 
         return ResponseEntity.ok(Map.of("message", "New verification code sent to " + email));
